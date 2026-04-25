@@ -10,27 +10,30 @@ const SubnetGrouper = require('./subnetGrouper');
 const app = express();
 app.use(cors());
 
+// ✅ Add route BEFORE listen
+app.get("/", (req, res) => {
+  res.send("Server is running 🚀");
+});
+
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 const roomManager = new RoomManager();
 const subnetGrouper = new SubnetGrouper();
 
-// Map to store peer metadata (name, os, etc.)
 const peerInfo = new Map();
-// Map to store socket connections
 const sockets = new Map();
 
 function broadcastToSubnet(subnet) {
   const peers = subnetGrouper.getSubnetPeers(subnet);
   const subnetPeersInfo = peers.map(id => ({ id, ...peerInfo.get(id) }));
-  
+
   peers.forEach(peerId => {
     const socket = sockets.get(peerId);
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({
         type: 'nearby-peers',
-        peers: subnetPeersInfo.filter(p => p.id !== peerId) // don't send self
+        peers: subnetPeersInfo.filter(p => p.id !== peerId)
       }));
     }
   });
@@ -39,7 +42,7 @@ function broadcastToSubnet(subnet) {
 function broadcastToRoom(roomId) {
   const peers = roomManager.getRoomPeers(roomId);
   const roomPeersInfo = peers.map(id => ({ id, ...peerInfo.get(id) }));
-  
+
   peers.forEach(peerId => {
     const socket = sockets.get(peerId);
     if (socket && socket.readyState === WebSocket.OPEN) {
@@ -55,25 +58,27 @@ function broadcastToRoom(roomId) {
 wss.on('connection', (ws, req) => {
   const socketId = crypto.randomUUID();
   sockets.set(socketId, ws);
-  
+
   const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
   let currentSubnet = subnetGrouper.joinSubnet(socketId, ip);
   let currentRoom = null;
 
-  // Send the socket ID to the client
   ws.send(JSON.stringify({ type: 'welcome', id: socketId }));
 
   ws.on('message', (message) => {
     try {
       const data = JSON.parse(message);
-      
+
       switch (data.type) {
         case 'register':
-          peerInfo.set(socketId, { name: data.name, deviceType: data.deviceType, browser: data.browser });
-          // After register, broadcast to subnet
+          peerInfo.set(socketId, {
+            name: data.name,
+            deviceType: data.deviceType,
+            browser: data.browser
+          });
           broadcastToSubnet(currentSubnet);
           break;
-          
+
         case 'join-room':
           if (currentRoom) {
             roomManager.leaveRoom(socketId, currentRoom);
@@ -83,7 +88,7 @@ wss.on('connection', (ws, req) => {
           roomManager.joinRoom(socketId, currentRoom);
           broadcastToRoom(currentRoom);
           break;
-          
+
         case 'leave-room':
           if (currentRoom) {
             roomManager.leaveRoom(socketId, currentRoom);
@@ -91,8 +96,7 @@ wss.on('connection', (ws, req) => {
             currentRoom = null;
           }
           break;
-          
-        // WebRTC Signaling
+
         case 'offer':
         case 'answer':
         case 'ice-candidate':
@@ -114,10 +118,10 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     sockets.delete(socketId);
     peerInfo.delete(socketId);
-    
+
     subnetGrouper.leaveSubnet(socketId, currentSubnet);
     broadcastToSubnet(currentSubnet);
-    
+
     if (currentRoom) {
       roomManager.leaveRoom(socketId, currentRoom);
       broadcastToRoom(currentRoom);
@@ -126,9 +130,6 @@ wss.on('connection', (ws, req) => {
 });
 
 const PORT = process.env.PORT || 3001;
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, () => {
   console.log(`Signaling server running on port ${PORT}`);
-  app.get("/", (req, res) => {
-  res.send("Server is running 🚀");
 });
-

@@ -17,7 +17,7 @@ import { Zap, User, ArrowDownLeft, Edit2, Check } from 'lucide-react';
 const SIGNALING_URL = import.meta.env.VITE_SIGNALING_URL || 
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? `ws://${window.location.hostname}:3001`
-    : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.hostname}`);
+    : 'wss://dropwave-3db5.onrender.com');
 
 function App() {
   const [activeTab, setActiveTab] = useState('connect');

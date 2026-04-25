@@ -128,4 +128,7 @@ wss.on('connection', (ws, req) => {
 const PORT = process.env.PORT || 3001;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Signaling server running on port ${PORT}`);
+  app.get("/", (req, res) => {
+  res.send("Server is running 🚀");
 });
+

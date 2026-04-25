@@ -5,7 +5,7 @@ export const useSignaling = (serverUrl) => {
   const [socketId, setSocketId] = useState(null);
   const [nearbyPeers, setNearbyPeers] = useState([]);
   const [roomPeers, setRoomPeers] = useState([]);
-  const [isConnected, setIsConnected] = useState(false);
+  const [currentRoom, setCurrentRoom] = useState(null);
   const callbacks = useRef({}); // Store event callbacks
 
   useEffect(() => {
@@ -29,6 +29,7 @@ export const useSignaling = (serverUrl) => {
           break;
         case 'room-peers':
           setRoomPeers(data.peers);
+          if (data.roomId) setCurrentRoom(data.roomId);
           break;
         case 'offer':
         case 'answer':
@@ -44,6 +45,11 @@ export const useSignaling = (serverUrl) => {
       console.log('Disconnected from signaling server');
       setIsConnected(false);
       setSocket(null);
+      setCurrentRoom(null);
+    };
+
+    ws.onerror = (err) => {
+      console.error('WebSocket Error:', err);
     };
 
     return () => {
@@ -66,6 +72,7 @@ export const useSignaling = (serverUrl) => {
   const joinRoom = useCallback((roomId) => {
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({ type: 'join-room', roomId }));
+      if (!roomId) setCurrentRoom(null);
     }
   }, [socket]);
 
@@ -78,6 +85,7 @@ export const useSignaling = (serverUrl) => {
     isConnected,
     nearbyPeers,
     roomPeers,
+    currentRoom,
     sendSignal,
     register,
     joinRoom,

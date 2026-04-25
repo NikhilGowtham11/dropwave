@@ -21,7 +21,10 @@ const SIGNALING_URL = import.meta.env.VITE_SIGNALING_URL ||
 
 function App() {
   const [activeTab, setActiveTab] = useState('connect');
-  const [roomCode] = useState(() => generateRoomCode());
+  const [roomCode] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('room') || generateRoomCode();
+  });
   const [selectedPeerId, setSelectedPeerId] = useState(null);
   const [deviceInfo, setDeviceInfo] = useState({ name: 'User', deviceType: 'desktop', browser: 'unknown' });
   const [isEditingName, setIsEditingName] = useState(false);
@@ -97,7 +100,7 @@ function App() {
             <div className="flex-1 mt-12 relative z-10">
               {activeTab === 'connect' && (
                 <ConnectTab 
-                  roomId={signaling.roomId} 
+                  roomId={signaling.currentRoom || roomCode} 
                   onJoinRoom={signaling.joinRoom}
                 />
               )}

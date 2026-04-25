@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-accent: #4f8eff;
+  --color-accent-bright: #00d4ff;
+  --color-bg-dark: #020205;
+  --color-glass: rgba(15, 15, 25, 0.4);
+  --color-glass-border: rgba(255, 255, 255, 0.1);
+  
+  --orbit-dist-1: -140px;
+  --orbit-dist-2: -220px;
+  --orbit-dist-3: -300px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --orbit-dist-1: -110px;
+    --orbit-dist-2: -170px;
+    --orbit-dist-3: -230px;
+  }
+}
+
+body {
+  background-color: var(--color-bg-dark);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(79, 142, 255, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(0, 212, 255, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(79, 142, 255, 0.05) 0%, transparent 80%);
+  color: white;
+  font-family: var(--font-display);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Background animated nebula */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url("https://www.transparenttextures.com/patterns/stardust.png");
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Ultra Glassmorphism */
+.premium-glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.premium-glass:hover {
+  border-color: rgba(79, 142, 255, 0.4);
+  box-shadow: 0 20px 60px rgba(79, 142, 255, 0.15);
+}
+
+/* Accent Glows */
+.glow-text {
+  text-shadow: 0 0 20px rgba(79, 142, 255, 0.5);
+}
+
+.glow-border {
+  box-shadow: 0 0 20px rgba(79, 142, 255, 0.3);
+}
+
+/* Ultra-Stylish Orbital System */
+@keyframes rotate-clockwise {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes rotate-counter-clockwise {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes orbit-pulse {
+  0%, 100% { border-color: rgba(79, 142, 255, 0.05); box-shadow: none; }
+  50% { border-color: rgba(79, 142, 255, 0.2); box-shadow: inset 0 0 15px rgba(79, 142, 255, 0.05); }
+}
+
+.orbit-path {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(79, 142, 255, 0.05);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbit-pulse 4s ease-in-out infinite;
+}
+
+.orbit-path-1 { width: calc(var(--orbit-dist-1) * -2); height: calc(var(--orbit-dist-1) * -2); animation: rotate-clockwise 40s linear infinite, orbit-pulse 4s ease-in-out infinite; }
+.orbit-path-2 { width: calc(var(--orbit-dist-2) * -2); height: calc(var(--orbit-dist-2) * -2); animation: rotate-clockwise 60s linear infinite, orbit-pulse 6s ease-in-out infinite; }
+.orbit-path-3 { width: calc(var(--orbit-dist-3) * -2); height: calc(var(--orbit-dist-3) * -2); animation: rotate-clockwise 80s linear infinite, orbit-pulse 8s ease-in-out infinite; }
+
+.orbit-node-wrapper {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+}
+
+/* Stylish trails for nodes */
+.orbit-node-inner::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, rgba(79, 142, 255, 0.2) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  filter: blur(5px);
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+.orbit-node-inner {
+  position: relative;
+  /* Rotation handled in JS or via specific orbit speeds below */
+}
+
+.orbit-path-1 .orbit-node-inner { animation: rotate-counter-clockwise 40s linear infinite; }
+.orbit-path-2 .orbit-node-inner { animation: rotate-counter-clockwise 60s linear infinite; }
+.orbit-path-3 .orbit-node-inner { animation: rotate-counter-clockwise 80s linear infinite; }
+
+/* Advanced Button Styling */
+.btn-premium {
+  background: linear-gradient(135deg, #4f8eff, #00d4ff);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: none;
+  overflow: hidden;
+}
+
+.btn-premium::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-premium:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 25px rgba(79, 142, 255, 0.4);
+}
+
+.btn-premium:hover::after {
+  opacity: 1;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 142, 255, 0.2);
+}
+
+/* Floating Animation */
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.float-card {
+  animation: soft-float 6s ease-in-out infinite;
+}
+
+.progress-glow {
+  box-shadow: 0 0 15px rgba(79, 142, 255, 0.6);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-main); 
+}
+::-webkit-scrollbar-thumb {
+  background: #333; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent); 
+}

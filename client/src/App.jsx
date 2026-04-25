@@ -13,9 +13,11 @@ import { generateRoomCode } from './utils/generateCode';
 import { Zap, User, ArrowDownLeft, Edit2, Check } from 'lucide-react';
 
 // Setup signaling server URL based on the environment
-const SIGNALING_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? `ws://${window.location.hostname}:3001`
-  : 'wss://' + window.location.hostname + ':3001';
+// Setup signaling server URL
+const SIGNALING_URL = import.meta.env.VITE_SIGNALING_URL || 
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? `ws://${window.location.hostname}:3001`
+    : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.hostname}`);
 
 function App() {
   const [activeTab, setActiveTab] = useState('connect');

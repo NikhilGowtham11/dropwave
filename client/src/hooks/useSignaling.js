@@ -5,6 +5,7 @@ export const useSignaling = (serverUrl) => {
   const [socketId, setSocketId] = useState(null);
   const [nearbyPeers, setNearbyPeers] = useState([]);
   const [roomPeers, setRoomPeers] = useState([]);
+  const [isConnected, setIsConnected] = useState(false);
   const [currentRoom, setCurrentRoom] = useState(null);
   const callbacks = useRef({}); // Store event callbacks
 
